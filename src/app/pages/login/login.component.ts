@@ -1,4 +1,5 @@
 import { Component, DestroyRef, inject, OnInit } from '@angular/core';
+import { ActivatedRoute, Router } from '@angular/router';
 import { FormBuilder, FormGroup, Validators } from '@angular/forms';
 import { CommonModule } from '@angular/common';
 import { takeUntilDestroyed } from '@angular/core/rxjs-interop';
@@ -17,14 +18,24 @@ export class LoginComponent implements OnInit {
   private authService = inject(AuthService);
   private formBuilder = inject(FormBuilder);
   private destroyRef = inject(DestroyRef);
+  private router = inject(Router);
+  private route = inject(ActivatedRoute);
 
   loginForm: FormGroup = new FormGroup({});
   submitted = false;
   loading = false;
   errorMessage = '';
   token = '';
+  returnUrl = '';
 
   ngOnInit() {
+    this.returnUrl = this.route.snapshot.queryParamMap.get('returnUrl') || '';
+
+    if (localStorage.getItem('token') && this.returnUrl) {
+      this.router.navigateByUrl(this.returnUrl);
+      return;
+    }
+
     this.loginForm = this.formBuilder.group({
       login: ['', Validators.required],
       password: ['', Validators.required]
@@ -58,6 +69,10 @@ export class LoginComponent implements OnInit {
           this.loading = false;
           this.token = token;
           localStorage.setItem('token', token);
+
+          if (this.returnUrl) {
+            this.router.navigateByUrl(this.returnUrl);
+          }
         },
         error: () => {
           this.loading = false;

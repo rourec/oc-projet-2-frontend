@@ -1,0 +1,41 @@
+<div class="card m-3">
+  <h5 class="card-header">Students</h5>
+  <div class="card-body">
+    <a class="btn btn-primary mb-3" routerLink="/students/new">Add student</a>
+
+    @if (loading) {
+      <div class="alert alert-info">Loading...</div>
+    }
+
+    @if (errorMessage) {
+      <div class="alert alert-danger">{{ errorMessage }}</div>
+    }
+
+    <table class="table table-bordered">
+      <thead>
+        <tr>
+          <th>ID</th>
+          <th>First name</th>
+          <th>Last name</th>
+          <th>Email</th>
+          <th>Actions</th>
+        </tr>
+      </thead>
+      <tbody>
+        @for (student of students; track student.id) {
+          <tr>
+            <td>{{ student.id }}</td>
+            <td>{{ student.firstName }}</td>
+            <td>{{ student.lastName }}</td>
+            <td>{{ student.email }}</td>
+            <td>
+              <a class="btn btn-info btn-sm mr-1" [routerLink]="['/students', student.id]">Details</a>
+              <a class="btn btn-warning btn-sm mr-1" [routerLink]="['/students', student.id, 'edit']">Edit</a>
+              <button class="btn btn-danger btn-sm" (click)="deleteStudent(student.id)">Delete</button>
+            </td>
+          </tr>
+        }
+      </tbody>
+    </table>
+  </div>
+</div>
